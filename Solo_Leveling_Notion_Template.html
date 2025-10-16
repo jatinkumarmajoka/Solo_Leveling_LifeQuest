@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Solo Leveling — Life System (Prototype)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b10;
+    --panel:#0f1014;
+    --muted:#9aa0b4;
+    --accent1: #8a2be2; /* purple */
+    --accent2: #ffd166; /* gold */
+    --glass: rgba(255,255,255,0.03);
+    --glow: 0 8px 30px rgba(138,43,226,0.18);
+    --card-radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 10% 20%, rgba(138,43,226,0.06), transparent 8%),
+      radial-gradient(900px 400px at 90% 80%, rgba(255,193,7,0.03), transparent 6%),
+      var(--bg);
+    color:#e6eef8;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+  }
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns: 340px 1fr;
+    gap:22px;
+  }
+  header{
+    grid-column: 1 / -1;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-bottom:6px;
+  }
+  .title {
+    font-family: "Cinzel", serif;
+    font-size:22px;
+    letter-spacing:1px;
+    color:var(--accent2);
+    text-shadow: 0 2px 10px rgba(255,193,7,0.08);
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:2px;
+  }
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.03);
+    padding:18px;
+    border-radius:var(--card-radius);
+    box-shadow: var(--glow);
+  }
+  /* Left column */
+  .left{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .stats{
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .big{
+    font-size:18px;
+    font-weight:600;
+  }
+  .progress {
+    height:12px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .progress > span{
+    display:block;
+    height:100%;
+    width:0%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border-radius:999px;
+    transition: width 400ms ease;
+  }
+  .small-muted{font-size:12px;color:var(--muted);}
+  .icon{
+    font-size:18px;
+    padding:8px;
+    border-radius:10px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  }
+  /* Tasks panel */
+  .task-actions{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+  }
+  input, select, button, textarea{
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.04);
+    padding:10px 12px;
+    color:inherit;
+    border-radius:8px;
+    outline:none;
+    font-size:14px;
+  }
+  input::placeholder{color:rgba(255,255,255,0.3)}
+  button.primary{
+    background: linear-gradient(90deg,var(--accent1),var(--accent2));
+    color:#0b0b10;
+    border:none;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow: 0 6px 20px rgba(138,43,226,0.14);
+  }
+  .task-list{
+    margin-top:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .task{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px;
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.007));
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .task .meta{display:flex;flex-direction:column;gap:6px}
+  .difficulty{
+    font-size:12px;
+    padding:6px 8px;
+    border-radius:8px;
+    background: rgba(255,255,255,0.02);
+    color:var(--muted);
+  }
+  .complete-btn{
+    margin-left:auto;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.03);
+    padding:8px 10px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  /* Right column */
+  .right{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  .section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .reward-grid{
+    display:grid;
+    grid-template-columns: repeat(2,1fr);
+    gap:10px;
+  }
+  .reward{
+    padding:12px;
+    border-radius:10px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.006));
+    border:1px solid rgba(255,255,255,0.02);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+  .redeem{
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.03);
+    padding:6px 10px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .logs{
+    max-height:160px;
+    overflow:auto;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:10px;
+  }
+  .log{
+    font-size:13px;
+    color:var(--muted);
+    background:rgba(255,255,255,0.01);
+    padding:8px;
+    border-radius:8px;
+  }
+  footer{
+    grid-column:1 / -1;
+    margin-top:10px;
+    color:var(--muted);
+    font-size:13px;
+    text-align:center;
+  }
+  @media(max-width:980px){
+    .container{grid-template-columns: 1fr; padding:12px}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#08101a">SL</div>
+      <div>
+        <div class="title">SOLO LEVELING : LIFE SYSTEM</div>
+        <div class="subtitle">Arise, Hunter Jatin… level up in real life.</div>
+      </div>
+    </header>
+
+    <div class="left">
+      <div class="card stats">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div>
+            <div class="small-muted">LEVEL</div>
+            <div class="big" id="levelText">1</div>
+          </div>
+          <div style="flex:1">
+            <div class="small-muted">XP</div>
+            <div style="display:flex;gap:12px;align-items:center">
+              <div style="flex:1">
+                <div class="progress"><span id="xpBar" style="width:0%"></span></div>
+              </div>
+              <div class="small-muted" id="xpText">0 / 100</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row" style="margin-top:10px">
+          <div>
+            <div class="small-muted">GOLD</div>
+            <div class="big" id="goldText">0</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small-muted">RANK</div>
+            <div id="rankText">E-Rank</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="small-muted">QUICK ADD QUEST</div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+          <input id="questName" placeholder="Quest name (e.g., Study Algorithms)" style="flex:1" />
+          <select id="questCategory" title="Category">
+            <option value="Study">Study</option>
+            <option value="Skill">Skill</option>
+            <option value="Fitness">Fitness</option>
+            <option value="Finance">Finance</option>
+            <option value="Self-Improvement">Self-Improvement</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <select id="questDifficulty">
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+            <option value="Boss">Boss</option>
+          </select>
+          <button class="primary" id="addQuestBtn">Add Quest</button>
+        </div>
+
+        <div class="task-list" id="taskList" aria-live="polite" style="margin-top:12px">
+          <!-- tasks will appear here -->
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <div style="font-weight:700">Training Zone</div>
+            <div class="small-muted">Study • Skills • Habits</div>
+          </div>
+          <div class="small-muted">Progress by Category</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <div class="small-muted">Study</div>
+            <div class="progress" style="margin-top:8px"><span id="studyBar" style="width:0%"></span></div>
+            <div class="small-muted" id="studyText">0 XP</div>
+          </div>
+          <div>
+            <div class="small-muted">Skill</div>
+            <div class="progress" style="margin-top:8px"><span id="skillBar" style="width:0%"></span></div>
+            <div class="small-muted" id="skillText">0 XP</div>
+          </div>
+          <div>
+            <div class="small-muted">Fitness</div>
+            <div class="progress" style="margin-top:8px"><span id="fitBar" style="width:0%"></span></div>
+            <div class="small-muted" id="fitText">0 XP</div>
+          </div>
+          <div>
+            <div class="small-muted">Finance</div>
+            <div class="progress" style="margin-top:8px"><span id="finBar" style="width:0%"></span></div>
+            <div class="small-muted" id="finText">0 XP</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <div style="font-weight:700">Daily Dungeon</div>
+            <div class="small-muted">Today's Quests — complete to earn XP & Gold</div>
+          </div>
+          <div class="small-muted" id="dateToday"></div>
+        </div>
+
+        <div id="dailyQuests" style="display:flex;flex-direction:column;gap:8px">
+          <div class="small-muted">No quests yet — add one from the left panel.</div>
+        </div>
+
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <div>
+            <div style="font-weight:700">Reward Chamber</div>
+            <div class="small-muted">Spend Gold to redeem rewards</div>
+          </div>
+          <div class="small-muted">Gold: <span id="goldSmall">0</span></div>
+        </div>
+
+        <div class="reward-grid" id="rewardsGrid">
+          <!-- Rewards -->
+          <div class="reward">
+            <div>
+              <div style="font-weight:700">🍣 Treat Yourself</div>
+              <div class="small-muted">Small snack</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">100</div>
+              <button class="redeem" data-cost="100">Redeem</button>
+            </div>
+          </div>
+          <div class="reward">
+            <div>
+              <div style="font-weight:700">📺 Watch 1 Episode</div>
+              <div class="small-muted">Relax</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">150</div>
+              <button class="redeem" data-cost="150">Redeem</button>
+            </div>
+          </div>
+          <div class="reward">
+            <div>
+              <div style="font-weight:700">📘 Buy a Book</div>
+              <div class="small-muted">Knowledge</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">500</div>
+              <button class="redeem" data-cost="500">Redeem</button>
+            </div>
+          </div>
+          <div class="reward">
+            <div>
+              <div style="font-weight:700">💸 New Gear</div>
+              <div class="small-muted">Upgrade reward</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">1000</div>
+              <button class="redeem" data-cost="1000">Redeem</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="small-muted">Activity Log</div>
+          <div class="logs" id="activityLog"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <div style="font-weight:700">Weekly Dungeon Log</div>
+          <div class="small-muted">Summary</div>
+        </div>
+        <div class="small-muted" id="weeklySummary">
+          XP Gained: 0 • Tasks Completed: 0 • Gold Earned: 0
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="small-muted">Reflection</div>
+          <textarea id="reflection" rows="4" placeholder="What did you conquer this week?"></textarea>
+        </div>
+      </div>
+
+    </div>
+
+    <footer>
+      Built for Jatin — Solo Leveling themed life system prototype • Use as guide for Notion
+    </footer>
+  </div>
+
+<script>
+  // Data
+  const tasks = [];
+  let totals = { xp: 0, gold: 0, completed: 0, byCategory: {Study:0, Skill:0, Fitness:0, Finance:0, "Self-Improvement":0}};
+  const difficultyXP = {Easy:10, Medium:25, Hard:50, Boss:100};
+  const difficultyGold = {Easy:5, Medium:15, Hard:30, Boss:60};
+
+  // DOM
+  const taskList = document.getElementById('taskList');
+  const dailyQuests = document.getElementById('dailyQuests');
+  const xpBar = document.getElementById('xpBar');
+  const xpText = document.getElementById('xpText');
+  const levelText = document.getElementById('levelText');
+  const rankText = document.getElementById('rankText');
+  const goldText = document.getElementById('goldText');
+  const goldSmall = document.getElementById('goldSmall');
+  const studyBar = document.getElementById('studyBar');
+  const skillBar = document.getElementById('skillBar');
+  const fitBar = document.getElementById('fitBar');
+  const finBar = document.getElementById('finBar');
+  const studyText = document.getElementById('studyText');
+  const skillText = document.getElementById('skillText');
+  const fitText = document.getElementById('fitText');
+  const finText = document.getElementById('finText');
+  const activityLog = document.getElementById('activityLog');
+  const weeklySummary = document.getElementById('weeklySummary');
+  const dateToday = document.getElementById('dateToday');
+
+  // Date
+  function formatToday(){ const d=new Date(); return d.toLocaleDateString(); }
+  dateToday.textContent = formatToday();
+
+  // Helpers
+  function calcLevel(xp){
+    return Math.floor(xp / 100) + 1;
+  }
+  function calcRank(level){
+    if(level <= 5) return "E-Rank";
+    if(level <= 10) return "D-Rank";
+    if(level <= 15) return "C-Rank";
+    if(level <= 20) return "B-Rank";
+    if(level <= 25) return "A-Rank";
+    if(level <= 30) return "S-Rank";
+    return "Shadow Monarch";
+  }
+  function addLog(text){
+    const el = document.createElement('div');
+    el.className = 'log';
+    el.textContent = text;
+    activityLog.prepend(el);
+    // keep log to 50
+    if(activityLog.childNodes.length > 60) activityLog.removeChild(activityLog.lastChild);
+  }
+  function updateUI(){
+    // totals
+    const xp = totals.xp;
+    const gold = totals.gold;
+    const level = calcLevel(xp);
+    const xpTowards = xp % 100;
+    levelText.textContent = level;
+    rankText.textContent = calcRank(level);
+    xpText.textContent = xpTowards + ' / 100';
+    xpBar.style.width = (xpTowards) + '%';
+    goldText.textContent = gold;
+    goldSmall.textContent = gold;
+    // category bars (simple mapping to % of 500)
+    const maxForBar = 500;
+    studyBar.style.width = Math.min(100, (totals.byCategory.Study / maxForBar)*100) + '%';
+    skillBar.style.width = Math.min(100, (totals.byCategory.Skill / maxForBar)*100) + '%';
+    fitBar.style.width = Math.min(100, (totals.byCategory.Fitness / maxForBar)*100) + '%';
+    finBar.style.width = Math.min(100, (totals.byCategory.Finance / maxForBar)*100) + '%';
+    studyText.textContent = totals.byCategory.Study + ' XP';
+    skillText.textContent = totals.byCategory.Skill + ' XP';
+    fitText.textContent = totals.byCategory.Fitness + ' XP';
+    finText.textContent = totals.byCategory.Finance + ' XP';
+    // weekly summary
+    weeklySummary.textContent = `XP Gained: ${totals.xp} • Tasks Completed: ${totals.completed} • Gold Earned: ${totals.gold}`;
+  }
+
+  function renderTasks(){
+    taskList.innerHTML = '';
+    dailyQuests.innerHTML = '';
+    if(tasks.length === 0){
+      dailyQuests.innerHTML = '<div class="small-muted">No quests yet — add one from the left panel.</div>';
+      return;
+    }
+    tasks.forEach((t, idx) => {
+      const node = document.createElement('div');
+      node.className = 'task';
+      node.innerHTML = `
+        <div style="width:40px;text-align:center;font-weight:700">${t.icon || '❖'}</div>
+        <div class="meta">
+          <div style="font-weight:700">${t.name}</div>
+          <div class="small-muted">${t.category} • ${t.date}</div>
+        </div>
+        <div style="min-width:90px;text-align:right">
+          <div style="font-weight:700">${t.xp} XP</div>
+          <div class="small-muted">${t.gold} gold</div>
+        </div>
+        <div style="margin-left:12px" class="difficulty">${t.difficulty}</div>
+        <button class="complete-btn" data-idx="${idx}">${t.done ? '✔︎ Done' : 'Complete'}</button>
+      `;
+      taskList.appendChild(node);
+
+      // also in daily quests
+      const q = document.createElement('div');
+      q.className = 'task';
+      q.innerHTML = `<div style="width:40px;text-align:center">${t.icon || '❖'}</div>
+        <div style="flex:1">
+          <div style="font-weight:700">${t.name}</div>
+          <div class="small-muted">${t.category} • ${t.difficulty}</div>
+        </div>
+        <div style="min-width:90px;text-align:right">
+          <div style="font-weight:700">${t.xp} XP</div>
+          <div class="small-muted">${t.gold} gold</div>
+        </div>
+        <button class="complete-btn" data-idx="${idx}">${t.done ? '✔︎ Done' : 'Complete'}</button>
+      `;
+      dailyQuests.appendChild(q);
+    });
+
+    // attach handlers
+    document.querySelectorAll('.complete-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        const i = Number(btn.getAttribute('data-idx'));
+        if(tasks[i].done){
+          addLog(`Quest "${tasks[i].name}" already completed.`);
+          return;
+        }
+        tasks[i].done = true;
+        // update totals
+        totals.xp += tasks[i].xp;
+        totals.gold += tasks[i].gold;
+        totals.completed += 1;
+        totals.byCategory[tasks[i].category] = (totals.byCategory[tasks[i].category] || 0) + tasks[i].xp;
+        addLog(`Completed "${tasks[i].name}" → +${tasks[i].xp} XP, +${tasks[i].gold} gold`);
+        renderTasks();
+        updateUI();
+      }
+    });
+  }
+
+  // Add quest
+  document.getElementById('addQuestBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('questName').value.trim();
+    const category = document.getElementById('questCategory').value;
+    const difficulty = document.getElementById('questDifficulty').value;
+    if(!name){ alert('Enter quest name'); return; }
+    const xp = difficultyXP[difficulty] || 0;
+    const gold = difficultyGold[difficulty] || 0;
+    const date = formatToday();
+    const icons = {Study:'📚', Skill:'🧠', Fitness:'💪', Finance:'💰', "Self-Improvement":'✨'}
+    const t = {name, category, difficulty, xp, gold, date, icon: icons[category], done:false};
+    tasks.push(t);
+    addLog(`New quest added: "${name}" (${difficulty})`);
+    document.getElementById('questName').value = '';
+    renderTasks();
+  });
+
+  // Redeem rewards
+  document.querySelectorAll('.redeem').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const cost = Number(btn.getAttribute('data-cost'));
+      if(totals.gold >= cost){
+        totals.gold -= cost;
+        addLog(`Redeemed reward (cost ${cost} gold)`);
+        updateUI();
+      } else {
+        addLog(`Not enough gold to redeem (need ${cost})`);
+        alert('Not enough gold yet — complete more quests!');
+      }
+    });
+  });
+
+  // initial UI
+  updateUI();
+  renderTasks();
+
+  // Example: prepopulate a few quests for demo
+  tasks.push({name:'Read 2 chapters - Algorithms', category:'Study', difficulty:'Medium', xp:25, gold:15, date:formatToday(), icon:'📚', done:false});
+  tasks.push({name:'30 min Coding Practice', category:'Skill', difficulty:'Easy', xp:10, gold:5, date:formatToday(), icon:'🧠', done:false});
+  tasks.push({name:'Morning Workout', category:'Fitness', difficulty:'Easy', xp:10, gold:5, date:formatToday(), icon:'💪', done:false});
+  renderTasks();
+</script>
+</body>
+</html>
